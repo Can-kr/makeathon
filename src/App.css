@@ -1,0 +1,169 @@
+:root {
+  --bg: #0B0F14;
+  --panel: #121820;
+  --panel-2: #1A222C;
+  --text: #E6EDF3;
+  --muted: #7C8B9B;
+  --accent: #4FD1C5;
+  --border: #232D38;
+  font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; background: var(--bg); color: var(--text); }
+
+.app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--panel), var(--bg));
+}
+
+.app-header h1 {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin: 0;
+  color: var(--muted);
+}
+
+.mode-menu { display: flex; gap: 8px; }
+.mode-menu button {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.mode-menu button.active {
+  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.app-main { flex: 1; padding: 20px 24px; }
+
+/* ── Line map view ── */
+.line-map-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.line-chip {
+  border: 1px solid var(--chip-color, var(--border));
+  color: var(--chip-color, var(--muted));
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.line-chip.active { background: var(--chip-color); color: #04110d; }
+
+.status-dot { width: 9px; height: 9px; border-radius: 50%; margin-left: 8px; background: var(--muted); }
+.status-dot.ok { background: #3DBE7A; box-shadow: 0 0 8px #3DBE7A; }
+.status-dot.loading { background: #E8B339; }
+.status-dot.error { background: #D8394C; }
+.status-dot.quota { background: #E8752F; }
+.quota-banner {
+  color: #E8752F; background: rgba(232,117,47,0.1); border: 1px solid rgba(232,117,47,0.35);
+  padding: 8px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 10px;
+}
+
+.line-map-svg {
+  width: 100%;
+  height: 70vh;
+  background: #F5F6F8;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: grab;
+  touch-action: none;
+}
+.line-map-svg.panning { cursor: grabbing; }
+.map-title-text { font-size: 46px; font-weight: 800; font-family: inherit; user-select: none; }
+.line-track-focus { fill: none; stroke-width: 10; stroke-linecap: round; opacity: 0.85; filter: drop-shadow(0 0 6px rgba(0,0,0,0.4)); }
+/* 1~9호선 전체를 한번에 겹쳐 보여주는 옅은 배경 레이어 — 선택한 노선(line-track-focus)이 그 위에 덧그려져 최상단이 됨 */
+.line-track-all { fill: none; stroke-width: 4; stroke-linecap: round; opacity: 0.3; pointer-events: none; }
+.station-node { cursor: pointer; }
+.station-hit { fill: transparent; }
+.station-node:hover .station-hit { fill: rgba(79, 209, 197, 0.15); }
+/* 대략적인 위치 확인용: 노선 색과 무관하게 모든 역에 항상 찍히는 점 */
+.station-dot-all { fill: #8a8f98; opacity: 0.8; pointer-events: none; }
+.station-dot.focus { fill: none; stroke: #fff; stroke-width: 3; opacity: 0; pointer-events: none; }
+.station-node:hover .station-dot.focus { opacity: 0.9; }
+
+/* 임시: 모든 역 이름(배경 이미지와 대조/검증용). 실제 릴리스에서 배경 이미지를 뺄 때 함께 정리. */
+.station-label-all {
+  font-size: 11px;
+  fill: #1a1a1a;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 열차 위치 아이콘: 이동 애니메이션 없이 정적으로 표시(상행=왼쪽/하행=오른쪽) */
+.train-marker-img { pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); }
+
+.hint { color: var(--muted); font-size: 12px; margin-top: 10px; }
+.map-attribution { color: var(--muted); font-size: 11px; margin-top: 4px; }
+.map-attribution a { color: var(--accent); }
+.zoom-controls { display: flex; gap: 6px; margin-top: 8px; }
+.zoom-controls button {
+  background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+  width: 28px; height: 28px; border-radius: 6px; font-size: 14px; cursor: pointer;
+}
+.zoom-controls button:hover { border-color: var(--accent); color: var(--accent); }
+/* "초기화"는 2글자라 28px 정사각형에 두 줄로 줄바꿈돼서 보였음 — 이 버튼만 가로로 넉넉하게 */
+.zoom-controls button.zoom-reset { width: auto; padding: 0 14px; white-space: nowrap; }
+
+/* ── Station view ── */
+.line-picker { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+
+.station-picker { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.station-picker select {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  min-width: 220px;
+}
+.station-picker label { color: var(--muted); font-size: 13px; }
+
+.lines-passing { display: flex; gap: 6px; align-items: center; margin-bottom: 16px; color: var(--muted); font-size: 13px; }
+.line-tag { color: #04110d; font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 6px; }
+
+.line-arrivals { margin-bottom: 22px; }
+.line-arrivals h3 { font-size: 14px; color: var(--muted); margin: 0 0 8px; text-transform: none; display: flex; align-items: center; gap: 8px; }
+.line-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.direction-badge { font-size: 11px; color: var(--text); background: var(--panel-2); border: 1px solid var(--border); padding: 2px 8px; border-radius: 999px; }
+
+.train-cards { display: flex; gap: 12px; flex-wrap: wrap; }
+.train-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  min-width: 160px;
+}
+.eta { font-family: "JetBrains Mono", "Roboto Mono", monospace; display: flex; align-items: baseline; gap: 4px; }
+.eta-number { font-size: 32px; color: var(--accent); font-weight: 700; }
+.eta-unit { font-size: 12px; color: var(--muted); }
+.stops-away { font-size: 13px; color: var(--text); font-weight: 600; margin-top: 4px; }
+.destination { font-size: 11px; color: var(--muted); margin: 2px 0 10px; }
+.congestion-badge { display: inline-block; font-size: 12px; font-weight: 700; color: #04110d; padding: 4px 10px; border-radius: 999px; }
+.congestion-badge.unknown { background: var(--border); color: var(--muted); }
+
+.empty { color: var(--muted); font-size: 13px; }
+.empty.warn { color: #E8B339; background: rgba(232,179,57,0.08); border: 1px solid rgba(232,179,57,0.3); padding: 10px 12px; border-radius: 8px; }
+.disclaimer { color: var(--muted); font-size: 11px; margin-top: 20px; border-top: 1px dashed var(--border); padding-top: 10px; }
